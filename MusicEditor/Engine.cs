@@ -111,6 +111,11 @@ public interface IEngine : IDisposable
 public sealed unsafe class CalmDawEngine : IEngine
 {
     private const string Lib = "calmdaw";
+
+    /// <summary>CalmDAW's library as cargo names it, carried beside the
+    /// assembly: calmdaw.dll on Windows, libcalmdaw.dylib on the Mac.</summary>
+    public static string LibraryFileName =>
+        OperatingSystem.IsWindows() ? "calmdaw.dll" : OperatingSystem.IsMacOS() ? "libcalmdaw.dylib" : "libcalmdaw.so";
     private static IntPtr _library;
     private static readonly object Loading = new();
 
@@ -207,7 +212,7 @@ public sealed unsafe class CalmDawEngine : IEngine
                 return;
             var assembly = typeof(CalmDawEngine).Assembly;
             var folder = Path.GetDirectoryName(assembly.Location) ?? AppContext.BaseDirectory;
-            _library = NativeLibrary.Load(Path.Combine(folder, "calmdaw.dll"));
+            _library = NativeLibrary.Load(Path.Combine(folder, LibraryFileName));
             NativeLibrary.SetDllImportResolver(assembly, (name, _, _) => name == Lib ? _library : IntPtr.Zero);
         }
     }

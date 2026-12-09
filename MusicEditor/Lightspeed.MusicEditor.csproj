@@ -81,14 +81,18 @@
   <!-- CalmDAW, the sound engine, is a native library of its own
        repository: its checkout is beside this one, or where the
        CALMDAW_ROOT environment variable says. The program carries
-       calmdaw.dll beside its assembly; a publish builds it first, and
+       CalmDAW's library (calmdaw.dll; libcalmdaw.dylib on the Mac) beside its
+       assembly; a publish builds it first, and
        any other build takes what target\release has. Without it the
        program runs and is silent. -->
   <PropertyGroup>
     <CalmDawRoot Condition="'$(CALMDAW_ROOT)' != ''">$(CALMDAW_ROOT)</CalmDawRoot>
     <CalmDawRoot Condition="'$(CalmDawRoot)' == ''">$(MSBuildThisFileDirectory)..\..\calmdaw</CalmDawRoot>
     <CalmDawRoot>$([MSBuild]::EnsureTrailingSlash('$(CalmDawRoot)'))</CalmDawRoot>
-    <CalmDawLibrary>$(CalmDawRoot)target\release\calmdaw.dll</CalmDawLibrary>
+    <CalmDawFile>calmdaw.dll</CalmDawFile>
+    <CalmDawFile Condition="$([MSBuild]::IsOSPlatform('OSX'))">libcalmdaw.dylib</CalmDawFile>
+    <CalmDawFile Condition="$([MSBuild]::IsOSPlatform('Linux'))">libcalmdaw.so</CalmDawFile>
+    <CalmDawLibrary>$(CalmDawRoot)target\release\$(CalmDawFile)</CalmDawLibrary>
   </PropertyGroup>
 
   <Target Name="BuildCalmDaw" BeforeTargets="BeforeBuild" Condition="'$(_IsPublishing)' == 'true'">
@@ -100,7 +104,7 @@
              Text="$(CalmDawLibrary) is not there, so the program will be silent: run cargo build --release -p calmdaw in the CalmDAW checkout." />
     <ItemGroup>
       <None Include="$(CalmDawLibrary)" Condition="Exists('$(CalmDawLibrary)')"
-            Link="calmdaw.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+            Link="$(CalmDawFile)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
 

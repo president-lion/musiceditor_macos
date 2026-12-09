@@ -1895,7 +1895,9 @@ public static class MusicEditorProgram
 /// with a file in and a file out, and does the whole layout.</summary>
 public static class MuseScore
 {
-    public const string UsualPlace = @"C:\Program Files\MuseScore 4\bin\MuseScore4.exe";
+    public static string UsualPlace => OperatingSystem.IsMacOS()
+        ? "/Applications/MuseScore 4.app/Contents/MacOS/mscore"
+        : @"C:\Program Files\MuseScore 4\bin\MuseScore4.exe";
 
     /// <summary>Writes the MusicXML to a temporary file and has MuseScore
     /// convert it to the file named; the output's extension says what it

@@ -774,7 +774,7 @@ public sealed class DawTests : IDisposable
     [Fact]
     public void TheNativeEngineRendersTheScoreToAFile()
     {
-        if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "calmdaw.dll")))
+        if (!File.Exists(Path.Combine(AppContext.BaseDirectory, CalmDawEngine.LibraryFileName)))
             return;
         var score = Score.New();
         score.Place(score.Tracks[0], new Pos(0, Fraction.Zero), new Fraction(1, 4), new[] { new Pitch(0, 0, 4), new Pitch(2, 0, 4) });
@@ -838,8 +838,8 @@ public sealed class DawTests : IDisposable
     [Fact]
     public void CalmSynthsTreeIsATabAway()
     {
-        if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "calmdaw.dll"))
-            || !File.Exists(Path.Combine(AppContext.BaseDirectory, "clap", "CalmSynth.clap")))
+        if (!File.Exists(Path.Combine(AppContext.BaseDirectory, CalmDawEngine.LibraryFileName))
+            || !Mixer.PluginExists(Path.Combine(AppContext.BaseDirectory, "clap", "CalmSynth.clap")))
             return;
         using var ui = new ShellTestUi(MusicEditorProgram.Create(_ => new CalmDawEngine(48000.0)));
         ui.Spawn(MusicEditorProgram.ProgramName);
@@ -892,7 +892,7 @@ public sealed class DawTests : IDisposable
     public void TheInstrumentEveryTrackStartsWithPlaysInCalmSynth()
     {
         var plugin = Path.Combine(AppContext.BaseDirectory, "clap", "CalmSynth.clap");
-        if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "calmdaw.dll")) || !File.Exists(plugin))
+        if (!File.Exists(Path.Combine(AppContext.BaseDirectory, CalmDawEngine.LibraryFileName)) || !Mixer.PluginExists(plugin))
             return;
         var score = Score.New();
         score.Place(score.Tracks[0], new Pos(0, Fraction.Zero), new Fraction(1, 2), new[] { new Pitch(0, 0, 4), new Pitch(4, 0, 4) });

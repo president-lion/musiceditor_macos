@@ -261,9 +261,15 @@ public sealed class Mixer
 
     /// <summary>Where CalmSynth's plugin is: the setting, or the folder
     /// the CLAP standard names, where CalmSynth's own program puts it.</summary>
-    public static string UsualPluginPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Programs", "Common", "CLAP", "CalmSynth", "CalmSynth.clap");
+    public static string UsualPluginPath => OperatingSystem.IsMacOS()
+        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "Library", "Audio", "Plug-Ins", "CLAP", "CalmSynth.clap")
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Programs", "Common", "CLAP", "CalmSynth", "CalmSynth.clap");
+
+    /// <summary>Whether there is a plugin at <paramref name="path"/>: a
+    /// file, or on the Mac a bundle, which is a folder.</summary>
+    public static bool PluginExists(string path) => File.Exists(path) || Directory.Exists(path);
 
     public int? StripOf(StripRef strip) => strip.Kind switch
     {
@@ -564,7 +570,7 @@ public sealed class Mixer
             return null;
         }
         var path = _pluginPath();
-        if (!File.Exists(path))
+        if (!PluginExists(path))
             return "CalmSynth's plugin was not found. Install CalmSynth, or say where the plugin is in Settings.";
         BeforeLoad?.Invoke(which, effect);
         if (_engine.LoadPlugin(strip, effect, path, id, null) is { } problem)

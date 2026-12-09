@@ -571,3 +571,15 @@ key (`musiceditor`) never changes.
 - A program-defined type never leaves the instance that made it, and
   the instance never pushes a delegate into the shell (Lightspeed's
   guide, section 4.7). The print worker holds strings only.
+
+# macOS
+
+The program builds and runs under Lightspeed's Mac build (8 December 2026). Set
+LIGHTSPEED_ROOT and CALMSYNTH_ROOT, as Directory.Build.props' default is a
+Windows path. CalmDAW's library is libcalmdaw.dylib there
+(`CalmDawEngine.LibraryFileName`, and the project file's CalmDawFile); a
+CalmSynth plugin is a bundle, a folder (`Mixer.PluginExists`), found by default
+in ~/Library/Audio/Plug-Ins/CLAP; MuseScore is looked for at
+/Applications/MuseScore 4.app/Contents/MacOS/mscore. The built-in controller
+sets the variables its instances read with libc's setenv too, as .NET's own
+does not reach native code off Windows (CalmSynth's EmbeddedController).
